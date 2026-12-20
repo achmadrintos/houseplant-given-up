@@ -1,41 +1,43 @@
-"""One Line From a Houseplant That Has Given Up entry.
+"""A houseplant files its resignation in a single sentence.
 
-The plant refuses the late watering, has made peace with the dust,
-said goodbye to the sun, and bequeathed the windowsill to the cactus:
-resignation stacked in one breath, no explanation needed. The comedy
-is the timing: the owner finally remembers the watering can exactly
-when the plant has finished grieving and moved on.
+Timing is the joke: the watering can finally shows up after the
+plant has already finished mourning, settled its affairs, and
+signed the sunny spot over to a hardier neighbour. Every clause
+closes another door, so the refusal feels final rather than sulky.
 """
 
 from os import environ
 from pathlib import Path
 
-LINE = (
+RESIGNATION = (
     "Don't water me now \u2014 I've already made peace with the dust, "
     "said goodbye to the sun, and left the windowsill to the cactus."
 )
-MAX_CHARS = 160
+LIMIT = 160
+REQUIRED_TELLS = ("water me", "dust", "sun", "windowsill", "cactus")
 
 
-def entry_text() -> str:
-    """Validate the line against the brief: one line, 1-160 chars."""
-    if not 1 <= len(LINE) <= MAX_CHARS:
-        raise ValueError(f"line is {len(LINE)} chars; gate is 1-{MAX_CHARS}")
-    if "\n" in LINE or not LINE.strip():
-        raise ValueError("line must be one non-empty line")
-    for needed in ("Don't water me now", "dust", "windowsill", "cactus"):
-        if needed not in LINE:
-            raise ValueError(f"line is missing its tell: {needed}")
-    return f"{LINE}\n"
+def validate(text: str) -> str:
+    """Enforce the brief: exactly one line, between 1 and 160 chars."""
+    if text.count("\n") != 0:
+        raise ValueError("the entry must stay on one line")
+    if not text.strip():
+        raise ValueError("the entry must not be blank")
+    if len(text) > LIMIT:
+        raise ValueError(f"entry runs {len(text)} chars, over {LIMIT}")
+    missing = [tell for tell in REQUIRED_TELLS if tell not in text]
+    if missing:
+        raise ValueError(f"missing tells: {', '.join(missing)}")
+    return text
 
 
-def emit() -> Path:
-    folder = Path(environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    folder.mkdir(parents=True, exist_ok=True)
-    target = folder / "entry.txt"
-    target.write_text(entry_text(), encoding="utf-8")
-    return target
+def main() -> None:
+    destination = Path(environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    destination.mkdir(parents=True, exist_ok=True)
+    (destination / "entry.txt").write_text(
+        validate(RESIGNATION) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
-    emit()
+    main()
